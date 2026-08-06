@@ -1,4 +1,4 @@
-# codex-model-switcher
+# codex-models-switcher
 codex桌面端 模型热切换方案，界面中自由切换  
 1、codex需要登录GPT账号才生效  
 2、双击启动  启动模型切换器.bat  

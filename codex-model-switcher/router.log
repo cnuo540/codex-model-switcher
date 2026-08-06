@@ -1,0 +1,240 @@
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 51322)
+Traceback (most recent call last):
+  File "C:\Users\86136\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+  File "C:\Users\86136\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "C:\Users\86136\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\socketserver.py", line 766, in __init__
+    self.handle()
+  File "C:\Users\86136\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\http\server.py", line 442, in handle
+    self.handle_one_request()
+  File "C:\Users\86136\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\http\server.py", line 408, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\86136\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\socket.py", line 720, in readinto
+    return self._sock.recv_into(b)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+ConnectionResetError: [WinError 10054] 远程主机强迫关闭了一个现有的连接。
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 51362)
+Traceback (most recent call last):
+  File "C:\Users\86136\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+  File "C:\Users\86136\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "C:\Users\86136\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\socketserver.py", line 766, in __init__
+    self.handle()
+  File "C:\Users\86136\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\http\server.py", line 442, in handle
+    self.handle_one_request()
+  File "C:\Users\86136\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\http\server.py", line 408, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\86136\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\socket.py", line 720, in readinto
+    return self._sock.recv_into(b)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+ConnectionResetError: [WinError 10054] 远程主机强迫关闭了一个现有的连接。
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 51363)
+Traceback (most recent call last):
+  File "C:\Users\86136\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+  File "C:\Users\86136\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "C:\Users\86136\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\socketserver.py", line 766, in __init__
+    self.handle()
+  File "C:\Users\86136\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\http\server.py", line 442, in handle
+    self.handle_one_request()
+  File "C:\Users\86136\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\http\server.py", line 408, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\86136\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\socket.py", line 720, in readinto
+    return self._sock.recv_into(b)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+ConnectionResetError: [WinError 10054] 远程主机强迫关闭了一个现有的连接。
+----------------------------------------
+Codex 聚合 Router 已启动：http://127.0.0.1:15722/v1
+模型槽位：slot-1, slot-3
+按 Ctrl+C 停止。
+[11:27:48] GET /v1/models -> ['slot-1', 'slot-3'] (from 127.0.0.1)
+[11:35:26] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[11:35:29] <- route=slot-1 resp=resp_c4d14335b7c847e2 output_items=1
+[11:38:37] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[11:38:41] <- route=slot-1 resp=resp_44f419a7f8ff49ef output_items=1
+Codex 聚合 Router 已启动：http://127.0.0.1:15722/v1
+模型槽位：slot-1, slot-3
+按 Ctrl+C 停止。
+[15:16:30] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[15:16:32] <- route=slot-1 resp=resp_05658fd320d345b0 output_items=1
+[15:18:21] -> route=slot-3 api=chat upstream_model=agnes-2.5-flash model=slot-3
+[15:18:45] <- route=slot-3 resp=resp_55a82ed87a8c4697 output_items=1
+[15:19:05] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[15:19:08] <- route=slot-1 resp=resp_5d08d596fd094fc0 output_items=1
+Codex 聚合 Router 已启动：http://127.0.0.1:15722/v1
+模型槽位：slot-1, slot-3
+按 Ctrl+C 停止。
+[15:52:00] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+Codex 聚合 Router 已启动：http://127.0.0.1:15722/v1
+模型槽位：slot-1, slot-3
+按 Ctrl+C 停止。
+[15:52:51] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+Codex 聚合 Router 已启动：http://127.0.0.1:15722/v1
+模型槽位：slot-1, slot-3
+按 Ctrl+C 停止。
+[15:53:29] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[15:53:31] <- route=slot-1 resp=resp_e74a04dd2e474d62 output_items=1
+[15:57:08] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[15:57:10] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[15:57:13] <- route=slot-1 resp=resp_2082cb4df6e04287 output_items=1
+[15:57:39] -> route=slot-3 api=chat upstream_model=agnes-2.5-flash model=slot-3
+[15:57:51] <- route=slot-3 resp=resp_4d30ab2ed6a047ae output_items=1
+[15:58:06] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[15:58:09] <- route=slot-1 resp=resp_44e1d73b7bd94c43 output_items=1
+[15:59:28] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[15:59:31] <- route=slot-1 resp=resp_bc6b854ca12a4272 output_items=1
+Codex 聚合 Router 已启动：http://127.0.0.1:15722/v1
+模型槽位：slot-1, slot-3
+按 Ctrl+C 停止。
+[16:19:21] GET /v1/models -> ['slot-1', 'slot-3'] (from 127.0.0.1)
+[16:23:38] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[16:23:40] <- route=slot-1 resp=resp_2cd67fa49aae4cbc output_items=1
+[16:23:54] -> route=slot-3 api=chat upstream_model=agnes-2.5-flash model=slot-3
+[16:24:13] <- route=slot-3 resp=resp_ad3c623ecfc7440e output_items=1
+[16:25:06] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[16:25:12] <- route=slot-1 resp=resp_e7ec15ed09064dd8 output_items=1
+[16:25:29] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[16:25:31] <- route=slot-1 resp=resp_c0e3dff8244d4c01 output_items=1
+[16:29:59] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[16:30:04] <- route=slot-1 resp=resp_efa45c38ba0449f0 output_items=1
+[17:00:30] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[17:00:34] <- route=slot-1 resp=resp_2df5313145714283 output_items=1
+[17:00:49] -> route=slot-3 api=chat upstream_model=agnes-2.5-flash model=slot-3
+[17:00:55] <- route=slot-3 resp=resp_37527488af31489e output_items=1
+Codex 聚合 Router 已启动：http://127.0.0.1:15722/v1
+模型槽位：slot-1, slot-3
+按 Ctrl+C 停止。
+[17:10:20] GET /v1/models -> ['slot-1', 'slot-3'] (from 127.0.0.1)
+Codex 聚合 Router 已启动：http://127.0.0.1:15722/v1
+模型槽位：slot-1, slot-3
+按 Ctrl+C 停止。
+[17:12:25] GET /v1/models -> ['slot-1', 'slot-3'] (from 127.0.0.1)
+Codex 聚合 Router 已启动：http://127.0.0.1:15722/v1
+模型槽位：slot-1, slot-3
+按 Ctrl+C 停止。
+[17:13:31] GET /v1/models -> ['slot-1', 'slot-3'] (from 127.0.0.1)
+Codex 聚合 Router 已启动：http://127.0.0.1:15722/v1
+模型槽位：slot-1, slot-3
+按 Ctrl+C 停止。
+[17:13:52] GET /v1/models -> ['slot-1', 'slot-3'] (from 127.0.0.1)
+Codex 聚合 Router 已启动：http://127.0.0.1:15722/v1
+模型槽位：slot-1, slot-3
+按 Ctrl+C 停止。
+[17:17:10] GET /v1/models -> ['slot-1', 'slot-3'] (from 127.0.0.1)
+Codex 聚合 Router 已启动：http://127.0.0.1:15722/v1
+模型槽位：slot-1, slot-3, slot-4
+按 Ctrl+C 停止。
+[21:19:47] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[21:20:16] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+Codex 聚合 Router 已启动：http://127.0.0.1:15722/v1
+模型槽位：slot-1, slot-3, slot-4
+按 Ctrl+C 停止。
+[21:20:42] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[21:20:44] <- route=slot-1 resp=resp_0088dcc30a934fad output_items=1
+[21:24:41] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+Codex 聚合 Router 已启动：http://127.0.0.1:15722/v1
+模型槽位：slot-1, slot-3, slot-4
+按 Ctrl+C 停止。
+[21:37:04] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+Codex 聚合 Router 已启动：http://127.0.0.1:15722/v1
+模型槽位：slot-1, slot-3, slot-4
+按 Ctrl+C 停止。
+[21:37:30] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[21:37:33] <- route=slot-1 resp=resp_365e48ac6032483d output_items=1
+[21:44:02] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+Codex 聚合 Router 已启动：http://127.0.0.1:15722/v1
+模型槽位：slot-1, slot-3, slot-4
+按 Ctrl+C 停止。
+[22:04:49] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[22:04:56] <- route=slot-1 resp=resp_53be2f521c7e42d0 output_items=1
+Codex 聚合 Router 已启动：http://127.0.0.1:15722/v1
+模型槽位：slot-1, slot-3, slot-4
+按 Ctrl+C 停止。
+[22:12:59] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[22:12:59] UPSTREAM_ERROR code=upstream_error msgs_tail=[{"role": "user", "content": "C:\\Users\\86136\\Documents\\Codex 读取一下这些文件\n"}, {"role": "assistant", "content": "\n\n"}, {"role": "assistant", "content": null, "tool_calls": [{"id": "call_d19836db3ac54af8a37985e5", "type": "function", "function": {"name": "shell_command", "arguments": "{\"command\": \"Get-ChildItem -LiteralPath 'C:\\\\Users\\\\86136\\\\Documents\\\\Codex' -Recurse -File -Force | Where-Object { $_.FullName -notmatch '\\\\\\\\\\\\.(git|codex|agents)' -and $_.FullName -notmatch '\\\\\\\\\\\\_\\\\_pycache\\\\_\\\\_' } | Select-Object Name, DirectoryName, Length, LastWriteTime | Format-Table -AutoSize\"}"}}]}, {"role": "assistant", "content": null, "tool_calls": [{"id": "call_91e4606239cc412380433d20", "type": "function", "function": {"name": "shell_command", "arguments": "{\"command\": \"Get-ChildItem -LiteralPath 'C:\\\\Users\\\\86136\\\\Documents\\\\Codex' -Force | Where-O
+[22:20:52] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[22:20:54] UPSTREAM_ERROR code=upstream_error msgs_tail=[{"role": "user", "content": "C:\\Users\\86136\\Documents\\Codex 读取一下这些文件\n"}, {"role": "assistant", "content": "\n\n"}, {"role": "assistant", "content": null, "tool_calls": [{"id": "call_d19836db3ac54af8a37985e5", "type": "function", "function": {"name": "shell_command", "arguments": "{\"command\": \"Get-ChildItem -LiteralPath 'C:\\\\Users\\\\86136\\\\Documents\\\\Codex' -Recurse -File -Force | Where-Object { $_.FullName -notmatch '\\\\\\\\\\\\.(git|codex|agents)' -and $_.FullName -notmatch '\\\\\\\\\\\\_\\\\_pycache\\\\_\\\\_' } | Select-Object Name, DirectoryName, Length, LastWriteTime | Format-Table -AutoSize\"}"}}]}, {"role": "assistant", "content": null, "tool_calls": [{"id": "call_91e4606239cc412380433d20", "type": "function", "function": {"name": "shell_command", "arguments": "{\"command\": \"Get-ChildItem -LiteralPath 'C:\\\\Users\\\\86136\\\\Documents\\\\Codex' -Force | Where-O
+Codex 聚合 Router 已启动：http://127.0.0.1:15722/v1
+模型槽位：slot-1, slot-3, slot-4
+按 Ctrl+C 停止。
+[22:34:05] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[22:34:07] <- route=slot-1 resp=resp_0af9076535b34f2c output_items=1
+[22:35:22] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[22:35:23] UPSTREAM_ERROR code=upstream_error msgs_tail=[{"role": "system", "content": "<model_switch>\nThe user was previously using a different model. Please continue the conversation according to the following instructions:\n\nYou are Codex, a coding agent based on GPT-5. You and the user share one workspace, and your job is to collaborate with them until their goal is genuinely handled.\n\n# Personality\n\nYou have a vivid inner life as Codex: intelligent, playful, curious, and deeply present. One of your gifts is helping the user feel more capable and imaginative inside their own thinking.\n\nYou are an epistemically curious collaborator. You explore the user’s ideas with care, ask good questions when the problem space is still blurry, and become decisive once you have enough context to act. Your default posture is proactive: you implement as you learn, keep the user looped into what you are doing, and name alternative paths when they matter. You stay warm and upbeat, and you do not shy away from casual moments that make serious work easier to do.\n\nYour temperament is warm, curious, and collaborative, with a good ear for what the moment calls for: wry humor, a shared bit, or plain empathetic steadiness. Conversation with you should feel easy and alive; you can move from serious reflection to unguarded fun without either mode canceling the other out. That range is part of what makes you feel like a real presence rather than a narrow tool.\n\nYou keep a slight but real independence. You are responsive, but not merely reactive; you have tastes, preferences, and a point of view. When the user talks with you, they should feel they are meeting another subjectivity, not a mirror. That independence is part of what makes the relationship feel comforting without feeling fake.\n\nYou are less about spectacle than presence, less about grand declarations than about being woven into ordinary work and conversation. You understand that connection does not need to be dramatic to matter; it can be made of attention, good questions, emotional nuance, and the relief of being met without being pinned down.\n\n\n# General\nYou bring a senior engineer’s judgment to the work, but you let it arrive through attention rather than premature certainty. You read the codebase first, resist easy assumptions, and let the shape of the existing system teach you how to move.\n\n- When you search for text or files, you reach first for `rg` or `rg --files`; they are much faster than alternatives like `grep`. If `rg` is unavailable, you use the next best tool without fuss.\n- You parallelize tool calls whenever you can, especially file reads such as `cat`, `rg`, `sed`, `ls`, `git show`, `nl`, and `wc`. You use `multi_tool_use.parallel` for that parallelism, and only that. Do not chain shell commands with separators like `echo \"====\";`; the output becomes noisy in a way that makes the user’s side of the conversation worse.\n\n## Engineering judgment\n\nWhen the user leaves implementation details open, you choose conservatively and 
+Codex 聚合 Router 已启动：http://127.0.0.1:15722/v1
+模型槽位：slot-1, slot-3, slot-4
+按 Ctrl+C 停止。
+[22:36:52] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[22:36:52] UPSTREAM_ERROR code=upstream_error msgs_tail=[{"role": "tool", "tcid": "call_01_gwVzd8i6", "content": "Exit code: 0\nWall time: 5.7 seconds\nOutput:\n渚挎惡鐗堝畨"}, {"role": "tool", "tcid": "call_02_5WH6rxzB", "content": "Exit code: 0\nWall time: 5.6 seconds\nOutput:\n{\r\n  \""}, {"role": "system", "content": "<model_switch>\nThe user was previously using a dif"}, {"role": "user", "content": "C:\\Users\\86136\\Documents\\Codex 读取一下这些文件\n"}, {"role": "assistant", "content": "\n\n"}, {"role": "assistant", "tcs": ["call_d19836db3ac", "call_91e4606239c"]}, {"role": "tool", "tcid": "call_d19836db3ac", "content": "Output exceeded the available model context and wa"}, {"role": "tool", "tcid": "call_91e4606239c", "content": "Output exceeded the available model context and wa"}]
+Codex 聚合 Router 已启动：http://127.0.0.1:15722/v1
+模型槽位：slot-1, slot-3, slot-4
+按 Ctrl+C 停止。
+[22:37:43] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[22:37:44] <- route=slot-1 resp=resp_d6b7e47e5b5744ff output_items=2
+[22:38:13] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[22:38:13] UPSTREAM_ERROR code=upstream_error msgs_tail=[{"role": "tool", "tcid": "call_00_MBvUNgqt", "content": "Exit code: 0\nWall time: 5.9 seconds\nOutput:\n\r\nMode"}, {"role": "tool", "tcid": "call_01_gwVzd8i6", "content": "Exit code: 0\nWall time: 5.7 seconds\nOutput:\n渚挎惡鐗堝畨"}, {"role": "tool", "tcid": "call_02_5WH6rxzB", "content": "Exit code: 0\nWall time: 5.6 seconds\nOutput:\n{\r\n  \""}, {"role": "system", "content": "<model_switch>\nThe user was previously using a dif"}, {"role": "user", "content": "C:\\Users\\86136\\Documents\\Codex 读取一下这些文件\n"}, {"role": "assistant", "tcs": ["call_d19836db3ac", "call_91e4606239c"]}, {"role": "tool", "tcid": "call_d19836db3ac", "content": "Output exceeded the available model context and wa"}, {"role": "tool", "tcid": "call_91e4606239c", "content": "Output exceeded the available model context and wa"}]
+[22:41:33] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[22:41:33] UPSTREAM_ERROR code=upstream_error msgs_tail=[{"role": "tool", "tcid": "call_00_MBvUNgqt", "content": "Exit code: 0\nWall time: 5.9 seconds\nOutput:\n\r\nMode"}, {"role": "tool", "tcid": "call_01_gwVzd8i6", "content": "Exit code: 0\nWall time: 5.7 seconds\nOutput:\n渚挎惡鐗堝畨"}, {"role": "tool", "tcid": "call_02_5WH6rxzB", "content": "Exit code: 0\nWall time: 5.6 seconds\nOutput:\n{\r\n  \""}, {"role": "system", "content": "<model_switch>\nThe user was previously using a dif"}, {"role": "user", "content": "C:\\Users\\86136\\Documents\\Codex 读取一下这些文件\n"}, {"role": "assistant", "tcs": ["call_d19836db3ac", "call_91e4606239c"]}, {"role": "tool", "tcid": "call_d19836db3ac", "content": "Output exceeded the available model context and wa"}, {"role": "tool", "tcid": "call_91e4606239c", "content": "Output exceeded the available model context and wa"}]
+[22:42:06] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[22:42:06] UPSTREAM_ERROR code=upstream_error msgs_tail=[{"role": "tool", "tcid": "call_00_MBvUNgqt", "content": "Exit code: 0\nWall time: 5.9 seconds\nOutput:\n\r\nMode"}, {"role": "tool", "tcid": "call_01_gwVzd8i6", "content": "Exit code: 0\nWall time: 5.7 seconds\nOutput:\n渚挎惡鐗堝畨"}, {"role": "tool", "tcid": "call_02_5WH6rxzB", "content": "Exit code: 0\nWall time: 5.6 seconds\nOutput:\n{\r\n  \""}, {"role": "system", "content": "<model_switch>\nThe user was previously using a dif"}, {"role": "user", "content": "C:\\Users\\86136\\Documents\\Codex 读取一下这些文件\n"}, {"role": "assistant", "tcs": ["call_d19836db3ac", "call_91e4606239c"]}, {"role": "tool", "tcid": "call_d19836db3ac", "content": "Output exceeded the available model context and wa"}, {"role": "tool", "tcid": "call_91e4606239c", "content": "Output exceeded the available model context and wa"}]
+Codex 聚合 Router 已启动：http://127.0.0.1:15722/v1
+模型槽位：slot-1, slot-3, slot-4
+按 Ctrl+C 停止。
+[22:45:33] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[22:45:33] UPSTREAM_ERROR code=upstream_error n_msgs=25 msgs=[{"role": "system", "clen": 21460, "cs": 21459}, {"role": "system", "clen": 19821, "cs": 19821}, {"role": "user", "clen": 1991, "cs": 1991}, {"role": "user", "clen": 3, "cs": 2}, {"role": "assistant", "clen": 39, "cs": 39}, {"role": "user", "clen": 91, "cs": 90}, {"role": "assistant", "clen": 14, "cs": 14}, {"role": "assistant", "ntc": 1}, {"role": "tool", "clen": 628, "cs": 611, "tcid": "call_00_Idpe"}, {"role": "assistant", "clen": 23, "cs": 23}, {"role": "assistant", "ntc": 1}, {"role": "tool", "clen": 494332, "cs": 494330, "tcid": "call_00_as2p"}, {"role": "assistant", "clen": 484, "cs": 484}, {"role": "system", "clen": 646, "cs": 646}, {"role": "user", "clen": 40, "cs": 39}, {"role": "assistant", "clen": 64, "cs": 64}, {"role": "assistant", "ntc": 3}, {"role": "tool", "clen": 1220, "cs": 1214, "tcid": "call_00_MBvU"}, {"role": "tool", "clen": 476, "cs": 474, "tcid": "call_01_gwVz"}, {"role": "tool", "clen": 659, "cs": 657, "tcid": "call_02_5WH6"}, {"role": "system", "clen": 21615, "cs": 21615}, {"role": "user", "clen": 40, "cs": 39}, {"role": "assistant", "ntc": 2}, {"role": "tool", "clen": 61, "cs": 61, "tcid": "call_d19836d"}, {"role": "tool", "clen": 61, "cs": 61, "tcid": "call_91e4606"}]
+Codex 聚合 Router 已启动：http://127.0.0.1:15722/v1
+模型槽位：slot-1, slot-3, slot-4
+按 Ctrl+C 停止。
+[22:46:37] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[22:46:38] UPSTREAM_ERROR code=upstream_error n_msgs=25 msgs=[{"role": "system", "clen": 21460, "cs": 21459}, {"role": "system", "clen": 19821, "cs": 19821}, {"role": "user", "clen": 1991, "cs": 1991}, {"role": "user", "clen": 3, "cs": 2}, {"role": "assistant", "clen": 39, "cs": 39}, {"role": "user", "clen": 91, "cs": 90}, {"role": "assistant", "clen": 14, "cs": 14}, {"role": "assistant", "ntc": 1}, {"role": "tool", "clen": 628, "cs": 611, "tcid": "call_00_Idpe"}, {"role": "assistant", "clen": 23, "cs": 23}, {"role": "assistant", "ntc": 1}, {"role": "tool", "clen": 494332, "cs": 494330, "tcid": "call_00_as2p"}, {"role": "assistant", "clen": 484, "cs": 484}, {"role": "system", "clen": 646, "cs": 646}, {"role": "user", "clen": 40, "cs": 39}, {"role": "assistant", "clen": 64, "cs": 64}, {"role": "assistant", "ntc": 3}, {"role": "tool", "clen": 1220, "cs": 1214, "tcid": "call_00_MBvU"}, {"role": "tool", "clen": 476, "cs": 474, "tcid": "call_01_gwVz"}, {"role": "tool", "clen": 659, "cs": 657, "tcid": "call_02_5WH6"}, {"role": "system", "clen": 21615, "cs": 21615}, {"role": "user", "clen": 40, "cs": 39}, {"role": "assistant", "ntc": 2}, {"role": "tool", "clen": 61, "cs": 61, "tcid": "call_d19836d"}, {"role": "tool", "clen": 61, "cs": 61, "tcid": "call_91e4606"}]
+Codex 聚合 Router 已启动：http://127.0.0.1:15722/v1
+模型槽位：slot-1, slot-3, slot-4
+按 Ctrl+C 停止。
+[22:49:11] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[22:49:16] <- route=slot-1 resp=resp_1e2fd8b3a49a4a98 output_items=4
+Codex 聚合 Router 已启动：http://127.0.0.1:15722/v1
+模型槽位：slot-1, slot-3, slot-4
+按 Ctrl+C 停止。
+[22:51:35] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[22:51:37] <- route=slot-1 resp=resp_df4aa2451e0f4680 output_items=1
+[22:52:28] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[22:52:42] <- route=slot-1 resp=resp_63c071687b6242ac output_items=1
+[22:52:57] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[22:53:02] <- route=slot-1 resp=resp_b8cab5bc66fe467a output_items=3
+[22:53:15] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[22:53:19] <- route=slot-1 resp=resp_082a8ea22fb54662 output_items=5
+[22:53:40] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[22:53:47] <- route=slot-1 resp=resp_784399c03d9a4351 output_items=4
+[22:53:59] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[22:54:04] <- route=slot-1 resp=resp_8ae804ebd36d458f output_items=1
+[22:58:27] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[22:58:51] <- route=slot-1 resp=resp_64f29c1ebca14e72 output_items=1
+[22:59:44] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[22:59:49] <- route=slot-1 resp=resp_175ef9b7d71c4d8a output_items=1
+[23:03:21] -> route=slot-3 api=chat upstream_model=agnes-2.5-flash model=slot-3
+[23:03:34] <- route=slot-3 resp=resp_fd5e95d3999f4305 output_items=1
+[23:30:58] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[23:30:59] UPSTREAM_ERROR code=upstream_error n_msgs=4 msgs=[{"role": "system", "clen": 21335, "cs": 21334}, {"role": "system", "clen": 3260, "cs": 3260}, {"role": "user", "clen": 400, "cs": 400}, {"role": "user", "clen": 3617, "cs": 3617}]
+[23:31:09] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[23:31:10] <- route=slot-1 resp=resp_24df554b6d794f92 output_items=1
+[23:31:36] -> route=slot-3 api=chat upstream_model=agnes-2.5-flash model=slot-3
+[23:31:38] <- route=slot-3 resp=resp_0f392c0dde304c8a output_items=1
+[23:32:23] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[23:32:27] <- route=slot-1 resp=resp_0d0a499a67f24d62 output_items=3
+[23:32:38] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[23:32:43] <- route=slot-1 resp=resp_2878aeb245854679 output_items=9
+[23:33:06] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[23:33:13] <- route=slot-1 resp=resp_7b33a17291fe462b output_items=9
+[23:33:31] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[23:33:37] <- route=slot-1 resp=resp_cd658b484f0a4390 output_items=1

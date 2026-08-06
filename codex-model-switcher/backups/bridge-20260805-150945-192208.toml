@@ -1,0 +1,117 @@
+
+
+
+notify = [ "C:\\Users\\86136\\AppData\\Local\\OpenAI\\Codex\\runtimes\\cua_node\\fb8898c05a62885e\\bin\\node_modules\\@oai\\sky\\bin\\windows\\codex-computer-use.exe", "turn-ended" ]
+service_tier = "default"
+
+[mcp_servers]
+
+[model_providers.custom]
+name = "DeepSeek"
+base_url = "https://api.deepseek.com/v1"
+wire_api = "responses"
+requires_openai_auth = true
+experimental_bearer_token = "sk-f7f31d4574a0478b93b8e74cd207f017"
+
+[plugins]
+
+[plugins."visualize@openai-bundled"]
+enabled = true
+
+[plugins."documents@openai-primary-runtime"]
+enabled = true
+
+[desktop]
+followUpQueueMode = "queue"
+conversationDetailMode = "STEPS_COMMANDS"
+
+[marketplaces.openai-bundled]
+last_updated = "2026-08-05T07:08:16Z"
+source_type = "local"
+source = '\\?\C:\Users\86136\.codex\.tmp\bundled-marketplaces\openai-bundled'
+
+[marketplaces.openai-curated]
+source_type = "local"
+source = '\\?\C:\Users\86136\.codex\.tmp\plugins'
+
+[windows]
+sandbox = "elevated"
+
+[features]
+
+[shell_environment_policy.set]
+
+[projects.'c:\users\86136\documents\codex\2026-08-04\new-chat-2']
+trust_level = "trusted"
+
+[projects.'c:\users\86136\documents\codex\2026-08-04\new-chat-11']
+trust_level = "trusted"
+
+[projects.'c:\users\86136\appdata\local\temp\tmp.othitcfytw']
+trust_level = "trusted"
+
+[projects.'c:\users\86136\appdata\local\temp\tmp.hk2ed7h487']
+trust_level = "trusted"
+
+[projects.'c:\users\86136\appdata\local\temp\tmp.kzdfklhkkp']
+trust_level = "trusted"
+
+[projects.'c:\users\86136\appdata\local\temp\tmp.fatygcujuq']
+trust_level = "trusted"
+
+[projects.'c:\users\86136\appdata\local\temp\tmp.d2bhhg8vyu']
+trust_level = "trusted"
+
+[projects.'c:\users\86136\appdata\local\temp\tmp.yiffmwg9s5']
+trust_level = "trusted"
+
+[projects.'c:\users\86136\appdata\local\temp\tmp.q6ncvtfhs6']
+trust_level = "trusted"
+
+[projects.'c:\users\86136\appdata\local\temp\tmp.dc052sbxck']
+trust_level = "trusted"
+
+[projects.'c:\users\86136\appdata\local\temp\tmp.btmht309ny']
+trust_level = "trusted"
+
+[projects.'c:\users\86136\appdata\local\temp\tmp.aibeajtmrm']
+trust_level = "trusted"
+
+[projects.'c:\users\86136\appdata\local\temp\tmp.rdiyhavumw']
+trust_level = "trusted"
+
+[projects.'c:\users\86136\appdata\local\temp\tmp.b4mpyq3yvq']
+trust_level = "trusted"
+
+[projects.'c:\users\86136\documents\codex\2026-08-05\new-chat']
+trust_level = "trusted"
+
+[projects.'c:\users\86136\appdata\local\temp\tmp.bf1nwgchkr']
+trust_level = "trusted"
+
+[projects.'c:\users\86136\appdata\local\temp\tmp.ikqovhs51f']
+trust_level = "trusted"
+
+[projects.'c:\users\86136\appdata\local\temp\tmp.ykybkw0lf1']
+trust_level = "trusted"
+
+[projects.'c:\users\86136\appdata\local\temp\tmp.vxjyhrcttv']
+trust_level = "trusted"
+
+[projects.'c:\users\86136\appdata\local\temp\tmp.qlzpbom1dk']
+trust_level = "trusted"
+
+[projects.'c:\users\86136\appdata\local\temp\tmp.pm68kfkjma']
+trust_level = "trusted"
+
+[plugins."pdf@openai-primary-runtime"]
+enabled = true
+
+[plugins."spreadsheets@openai-primary-runtime"]
+enabled = true
+
+[plugins."presentations@openai-primary-runtime"]
+enabled = true
+
+[plugins."template-creator@openai-primary-runtime"]
+enabled = true

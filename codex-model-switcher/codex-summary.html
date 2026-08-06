@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Codex 多模型热切换项目总结</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: "Microsoft YaHei", "微软雅黑", sans-serif; color: #1a1a2e; line-height: 1.7; padding: 48px 56px; font-size: 13px; }
+  h1 { font-size: 26px; color: #0f3460; border-bottom: 3px solid #e94560; padding-bottom: 12px; margin-bottom: 6px; }
+  .subtitle { color: #666; font-size: 13px; margin-bottom: 28px; }
+  h2 { font-size: 18px; color: #0f3460; margin: 26px 0 12px; padding-left: 10px; border-left: 4px solid #e94560; }
+  h3 { font-size: 15px; color: #16213e; margin: 16px 0 8px; }
+  p { margin-bottom: 8px; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 12px; }
+  th { background: #0f3460; color: #fff; padding: 8px 10px; text-align: left; font-weight: 600; }
+  td { padding: 7px 10px; border-bottom: 1px solid #ddd; vertical-align: top; }
+  tr:nth-child(even) td { background: #f5f7fa; }
+  code { background: #f0f2f5; padding: 1px 6px; border-radius: 3px; font-family: Consolas, monospace; font-size: 12px; color: #c0392b; }
+  pre { background: #16213e; color: #e8eaf6; padding: 12px 16px; border-radius: 6px; overflow-x: auto; font-family: Consolas, monospace; font-size: 12px; line-height: 1.5; margin: 10px 0 16px; }
+  .box { background: #f0f4ff; border: 1px solid #b8c9e8; border-radius: 6px; padding: 12px 16px; margin: 10px 0 16px; }
+  .ok { color: #1e8449; font-weight: 600; }
+  .warn { color: #c0392b; font-weight: 600; }
+  .tag { display: inline-block; background: #e94560; color: #fff; border-radius: 3px; padding: 1px 8px; font-size: 11px; margin-right: 6px; }
+  .tag.blue { background: #0f3460; }
+  .tag.green { background: #1e8449; }
+  .footer { margin-top: 32px; padding-top: 12px; border-top: 1px solid #ccc; color: #888; font-size: 11px; text-align: center; }
+  ul { margin: 6px 0 12px 22px; }
+  li { margin-bottom: 4px; }
+  .arch { text-align: center; margin: 14px 0; }
+  .arch pre { display: inline-block; text-align: left; }
+</style>
+</head>
+<body>
+
+<h1>Codex 多模型热切换项目总结</h1>
+<div class="subtitle">Codex 桌面端 + CLI 通过本地聚合 Router 实现 DeepSeek / Agnes 多模型热切换 — 完整调试记录与最终成果<br>2026-08-05 ｜ 调试周期：约 1 天（8 轮迭代，11+ 个独立问题）</div>
+
+<h2>一、项目概述</h2>
+<p>目标：让 <b>Codex（Windows 桌面端 26.730 + CLI 0.147）</b> 通过本地聚合 Router 实现多家模型提供商的无缝热切换，在桌面端界面直接选择不同模型槽位对话。</p>
+
+<div class="box">
+<b>最终成果：</b>对话正常、模型下拉正常显示、多模型热切换可用。<span class="ok">✅ 全部打通</span>
+</div>
+
+<div class="arch">
+<pre>
+┌──────────────┐     HTTP /v1/responses      ┌─────────────────┐
+│  Codex 桌面端  │ ──────────────────────────> │  Router 聚合路由   │
+│  Codex CLI    │   (zstd 压缩请求体)         │  127.0.0.1:15722  │
+└──────────────┘                             └────────┬────────┘
+                                             ┌─────────┴─────────┐
+                                             │                   │
+                                     ┌───────┴───────┐   ┌───────┴───────┐
+                                     │ slot-1        │   │ slot-3        │
+                                     │ deepseek-v4-  │   │ agnes-2.5-    │
+                                     │ flash (DeepSeek)│  │ flash (Agnes) │
+                                     └───────────────┘   └───────────────┘
+</pre>
+</div>
+
+<h2>二、架构组件</h2>
+<table>
+  <tr><th style="width:22%">组件</th><th>说明</th></tr>
+  <tr><td><b>Codex 桌面端</b></td><td>Microsoft Store 版，26.730.8199（调试期间自动更新过两次）；模型下拉依赖 ChatGPT 账号登录</td></tr>
+  <tr><td><b>Codex CLI</b></td><td>0.147.0-alpha.1.2，位于 <code>AppData\Local\OpenAI\Codex\bin\&lt;hash&gt;\codex.exe</code>，Store 更新后 hash 会变</td></tr>
+  <tr><td><b>codex-model-switcher</b></td><td>核心 Python 脚本（Router + GUI 切换器），<code>Documents\Codex\2026-08-04\new-chat-11\outputs\codex-model-switcher\</code></td></tr>
+  <tr><td><b>Router</b></td><td>HTTP 服务 <code>127.0.0.1:15722/v1</code>，按请求中的 model 字段路由到对应上游（slot-1 / slot-3）</td></tr>
+  <tr><td><b>model-catalog.json</b></td><td>模型目录（switcher 生成），供 CLI / app-server 解析模型元数据</td></tr>
+  <tr><td><b>config.toml</b></td><td><code>~/.codex/config.toml</code>，由 switcher 管理：<code>model="slot-1"</code> + <code>openai_base_url=127.0.0.1:15722</code></td></tr>
+</table>
+
+<h2>三、解决的问题（按时间线）</h2>
+
+<h3>1. CLI shim 失效（Store 更新）</h3>
+<p>Store 把 Codex 从 0.146 自动升级到 0.147，bin 目录 hash 从 <code>d7e8094cfb76a267</code> 变为 <code>68de26ad08be95cd</code>，<code>~/bin/codex</code> shim 指向旧路径全部失效。</p>
+<ul>
+  <li><b>解决：</b>更新 <code>~/bin/codex</code> 与 <code>~/bin/codex.cmd</code> 两条 shim（bash 不认 .cmd，两者都需存在）</li>
+</ul>
+
+<h3>2. Router 协议缺陷（7 处修复）</h3>
+<table>
+  <tr><th style="width:28%">问题</th><th>表现</th><th>修复</th></tr>
+  <tr><td><code>REASONING_LEVELS</code> 格式</td><td>0.147 要求结构体，旧版是字符串数组，CLI 解析崩溃</td><td>改为 <code>{description, effort}</code> 结构体数组</td></tr>
+  <tr><td><code>developer</code> 角色</td><td>Responses 风格 <code>role: developer</code> 未映射，DeepSeek 拒绝</td><td>请求体转换时映射为 <code>system</code></td></tr>
+  <tr><td>HTTP/1.0</td><td>上游/客户端兼容性问题</td><td>升级为 HTTP/1.1</td></tr>
+  <tr><td>WebSocket 探测</td><td>codex 0.147 对本地端点无条件试 WS，失败重试 ~7s</td><td>101 假握手后断开（最终方案：<code>127.0.0.1</code> 替代 <code>localhost</code> 直接绕过 WS 探测）</td></tr>
+  <tr><td><code>localhost</code> vs <code>127.0.0.1</code></td><td>codex 对 <code>localhost</code> 字符串必试 WS</td><td>switcher 写死 <code>127.0.0.1</code>，实测不再触发 WS</td></tr>
+  <tr><td>models_cache client_version</td><td><code>0.0.0</code> 与期望 <code>0.147.0</code> 不匹配，缓存永远被拒</td><td>写 <code>client_version="0.147.0"</code> + 新鲜时间戳</td></tr>
+  <tr><td>缺失 <code>model_messages</code></td><td>0.147 模型元数据必需字段缺失</td><td>从 cc-switch catalog 提取完整 <code>model_messages</code> 嵌入</td></tr>
+</table>
+
+<h3>3. catalog schema 冲突（CLI vs 桌面端）</h3>
+<p><code>default_reasoning_level</code> 字段：CLI 0.147 期望字符串 <code>"medium"</code>，而 app-server 26.730 期望结构体 <code>{description, effort}</code>——<b>一个文件无法同时满足双方</b>。</p>
+<ul>
+  <li><b>解决：</b>删除该字段（serde 对缺失字段走默认值，是唯一同时兼容双方的方案）</li>
+</ul>
+
+<h3>4. 桌面端模型下拉为空（最棘手的坑）</h3>
+<p>通过反编译前端 bundle（ASAR）+ 后端源码 + 直接调用 app-server RPC 实测，完整定位数据链路：</p>
+<table>
+  <tr><th style="width:30%">环节</th><th>结论</th></tr>
+  <tr><td><code>model/list</code> RPC（后端）</td><td>✅ 正常返回 slot-1 / slot-3（<code>hidden:false</code>）</td></tr>
+  <tr><td>前端"推理强度"下拉</td><td>✅ 正常（走 app-server RPC）</td></tr>
+  <tr><td>前端"模型"下拉</td><td class="warn">❌ 请求 <code>https://chatgpt.com/models</code>（ChatGPT 网页 API），API key 模式下 401 → 空</td></tr>
+</table>
+<p><b>根因：</b>26.730 桌面端模型下拉数据源 = ChatGPT 网页 API（需 ChatGPT 账号登录），API key 认证模式下必为空；<code>model_catalog_json</code> / <code>models_cache</code> 只影响 CLI 与 app-server 内部，前端渲染根本不读它们。</p>
+<p><b>解决：</b><span class="ok">桌面端登录 ChatGPT 账号</span> → 下拉显示账号模型（官方 gpt 系列）</p>
+
+<h3>5. zstd 压缩请求体 415（登录后的新坑）</h3>
+<p>登录 ChatGPT 后，Codex 启用 <b>zstd 请求体压缩</b>（OpenAI 新特性，API key 模式不会开）→ Router 收到 zstd 压缩体，但其 Python 环境未装 <code>zstandard</code> 库 → 返回 <code>415 Unsupported Media Type</code>。</p>
+<ul>
+  <li><b>解决：</b>给 Router 的 runtime Python（<code>~/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/</code>）安装 <code>zstandard 0.25.0</code> 并重启 Router；Router 解压后以明文转发（重新构造 headers，不携带 zstd 头）</li>
+  <li><b>实测：</b>zstd 压缩请求 → 200 正常返回 DeepSeek 响应 ✅</li>
+</ul>
+
+<h3>6. 工具 schema 规范化（type: null → 422）</h3>
+<p>对话中触发工具调用时报错：<code>Invalid schema for function 'automation_update': schema must be a JSON Schema of 'type: "object"', got 'type: null'</code>。</p>
+<ul>
+  <li><b>根因：</b>Codex 部分工具（如 <code>automation_update</code>）的 schema 缺失 <code>type: "object"</code>——OpenAI 宽松接受，DeepSeek 严格校验直接 422</li>
+  <li><b>修复：</b>Router 新增 <code>normalize_tool_schemas()</code>——转发前<b>递归补全所有工具 schema 缺失的 <code>type: "object"</code></b>，兼容扁平结构（Responses API 顶层 <code>parameters</code>）与嵌套结构（<code>function.parameters</code>）两种格式，应用在 responses 与 chat 两条转发路径</li>
+  <li><b>实测：</b>带 <code>type:null</code> 坏 schema 的工具请求 → 200 正常响应 ✅</li>
+</ul>
+
+<h2>四、关键调试手段（可复用）</h2>
+<table>
+  <tr><th style="width:34%">手段</th><th>说明</th></tr>
+  <tr><td>日志库取证</td><td><code>~/.codex/logs_2.sqlite</code>（SQLite 表 logs）抓 app-server 全部日志，含 <code>expected_version="0.147.0"</code> 等决定性信息</td></tr>
+  <tr><td>直接调 app-server RPC</td><td><code>codex app-server</code> 以 NDJSON 协议在 stdio 上交互，直接发 <code>initialize</code> + <code>model/list</code> 拿到真实响应</td></tr>
+  <tr><td>ASAR 反编译</td><td>Python 解析 Chromium pickle 头提取 <code>app.asar</code> 内前端 JS，定位模型下拉数据源（<code>getModelsResponse</code> → <code>https://chatgpt.com/models</code>）</td></tr>
+  <tr><td>源码克隆</td><td>克隆 openai/codex 仓库读 app-server / models-manager / protocol 源码（Rust）</td></tr>
+  <tr><td>UI 远程取证</td><td>computer_use（cua-driver）AX 树 + PowerShell PrintWindow 截图 + Tesseract OCR</td></tr>
+</table>
+
+<h2>五、最终成果</h2>
+<table>
+  <tr><th style="width:34%">能力</th><th>状态</th></tr>
+  <tr><td>桌面端对话（slot-1 → DeepSeek）</td><td class="ok">✅ 正常</td></tr>
+  <tr><td>桌面端模型下拉</td><td class="ok">✅ 显示（ChatGPT 账号登录后）</td></tr>
+  <tr><td>模型热切换（slot-1 / slot-3）</td><td class="ok">✅ 可用（switcher GUI / 命令行切换）</td></tr>
+  <tr><td>zstd 压缩请求</td><td class="ok">✅ 支持（zstandard 0.25.0）</td></tr>
+  <tr><td>CLI 对话</td><td class="ok">✅ 正常（0.147.0-alpha.1.2）</td></tr>
+</table>
+
+<h2>六、日常使用</h2>
+<ul>
+  <li><b>启动 Router：</b>双击 <code>启动聚合路由.bat</code>（即 <code>python codex_switcher.py router --start</code>）</li>
+  <li><b>切换模型：</b>双击 <code>启动模型切换器.bat</code>（GUI），或 <code>python codex_switcher.py switch &lt;槽位&gt;</code></li>
+  <li><b>桌面端：</b>登录 ChatGPT 账号（下拉显示模型）；对话默认走 Router 的 slot-1</li>
+  <li><b>备份：</b><code>~/.codex/config.toml.bak-router-20260805</code>（Router 模式备份）、<code>backup-deepseek/</code>（直连备份）</li>
+</ul>
+
+<h2>七、Router 生命周期管理（关键运维经验）</h2>
+<p><b>核心：Router 必须活着，Codex 才能对话。</b>Router 有两种运行方式，生命周期完全不同：</p>
+<table>
+  <tr><th style="width:30%">启动方式</th><th>进程模型</th><th>启动器退出后</th></tr>
+  <tr><td><b>启动聚合路由</b>（快捷方式 / vbs / <code>router --start</code>）</td><td>独立进程（DETACHED_PROCESS 分离）</td><td class="ok">✅ Router 继续后台运行</td></tr>
+  <tr><td><b>启动模型切换器</b>（GUI，Router 未运行时）</td><td>GUI 进程内 daemon 线程</td><td class="warn">❌ Router 跟着退出</td></tr>
+  <tr><td>切换器 GUI（Router 已独立运行时）</td><td>复用现有 Router，不内嵌</td><td class="ok">✅ 不影响独立 Router</td></tr>
+</table>
+
+<div class="box">
+<b>推荐流程：</b>① 先双击「启动聚合路由」快捷方式（独立 Router 后台常驻）→ ② 再开切换器 GUI 改配置（复用 Router）→ ③ 之后随意开关 GUI，Router 稳在后台。
+<b>健康检查：</b>浏览器打开 <code>http://127.0.0.1:15722/v1/models</code>，能返回模型列表即 Router 在运行。
+</div>
+
+<h3>运维要点</h3>
+<ul>
+  <li><b>GUI「停止 Router」按钮</b>：早期只停内嵌线程，对外部独立进程无效（点了没反应）；已修复为"先停内嵌，再查端口，仍占用则 <code>router_stop()</code> 按 PID 文件 + netstat 强制结束外部进程"</li>
+  <li><b>netstat 中文编码坑</b>：Windows 中文系统 netstat 输出 GBK，utf-8 解码会报 UnicodeDecodeError 导致找不到进程 PID；需按 GBK 解码</li>
+  <li><b>Router 突然消失</b>（"stream disconnected before completion"）：多为外部终止（杀软误杀）或 GUI 内嵌 Router 随 GUI 关闭；前者建议杀软白名单，后者按推荐流程先独立启动</li>
+  <li><b>GUI 静默启动</b>：bat 双击必闪命令窗（Windows 机制）；用 VBS（<code>ws.Run</code> 隐藏窗口）或桌面快捷方式指向 vbs 实现完全无窗口；VBS 需纯 ASCII（UTF-8 中文注释会被 WSH 按 GBK 解析报 800A0005），引号用 <code>Chr(34)</code> 拼接</li>
+  <li><b>GUI 细节优化</b>：「启动 Router」绿色 / 「停止 Router」红色按钮；base_url 与环境变量名输入框按需调宽；右上角红字提示"需要登录 GPT 官方账号才可以使用热切换"</li>
+</ul>
+
+<h2>八、DeepSeek 消息校验系列修复（对话链路深层坑）</h2>
+<p>Router 走 chat 转换路径时，DeepSeek 对消息序列有严格的格式校验，本轮共修复 6 个坑（均为实测 + 请求重放定位）：</p>
+<table>
+  <tr><th style="width:26%">报错</th><th>根因</th><th style="width:34%">修复</th></tr>
+  <tr><td><code>tool_calls must be followed by tool messages</code></td><td>历史里 assistant(tool_calls) 无对应 tool 响应（对话中断残留）</td><td><code>_strip_orphan_tool_calls</code>：删除孤立的 tool_calls；无内容的空壳 assistant 整条移除</td></tr>
+  <tr><td>同上（并行调用场景）</td><td>Codex 并行工具调用拆成多条 assistant(tool_calls)，响应错位</td><td>合并连续 assistant(tool_calls) 为单条 + tool 响应重排紧跟</td></tr>
+  <tr><td><code>reasoning_content must be passed back</code></td><td>assistant(tool_calls) 且 content 为空（None/""）时，DeepSeek 视为 thinking 输出，必须带 reasoning_content 字段</td><td>自动补 <code>reasoning_content=""</code> 占位（实测空串即通过）</td></tr>
+  <tr><td>同上（历史回传）</td><td>assistant 消息的 reasoning 在转换时被丢弃</td><td>兼容 3 种格式提取（顶层 reasoning_content / reasoning / content 数组 reasoning 项）+ history 记录保留</td></tr>
+  <tr><td><code>Invalid assistant message: content or tool_calls must be set</code></td><td>content 为 null 且无 tool_calls 的 assistant 消息</td><td>空壳 assistant 删除（与第 1 项同逻辑）</td></tr>
+  <tr><td><code>compact v2 expected exactly one compaction output item</code></td><td>Codex 远程压缩期待 1 个 <code>{"type":"compaction"}</code> 输出项，第三方模型不会输出 Codex 私有格式</td><td>识别 <code>compaction_trigger</code> 请求，把模型响应包装成 compaction 项</td></tr>
+</table>
+
+<h3>关键调试方法论：请求重放二分定位</h3>
+<ul>
+  <li>Router 在上游 400 时把<b>完整请求 dump 到 <code>debug-request.json</code></b>（转换后的 chat payload），直接重放给 DeepSeek 复现</li>
+  <li><b>前缀二分</b>：逐步增加消息条数重放，找到第一条触发 400 的消息，精确锁定根因（本次靠它定位到"assistant(tool_calls)+空 content 缺 reasoning_content"）</li>
+  <li>消息结构摘要日志（role / 是否含 rc / content 长度 / tool_calls 数）替代完整日志，避免超长 tool 输出刷屏</li>
+</ul>
+
+<h3>会话列表"丢失"的真相（threads 表 provider 过滤）</h3>
+<p>桌面端会话列表（thread/list）<b>默认只返回 model_provider = 当前配置</b> 的线程。切换配置（custom → openai）后，旧会话（custom/codexbridge/deepseek）全部被过滤——<b>数据没丢，只是显示层过滤</b>。修复：<code>UPDATE threads SET model_provider='openai'</code>（备份 sqlite 后），重启桌面端即恢复。</p>
+
+<div class="footer">Codex 多模型热切换项目总结 · 2026-08-05 · 由 Hermes Agent 整理</div>
+
+</body>
+</html>

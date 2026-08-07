@@ -1,6 +1,72 @@
 {
   "version": 2,
-  "updated": "2026-08-06T17:26:09",
-  "providers": [],
-  "slots": []
+  "updated": "2026-08-05T21:44:44",
+  "providers": [
+    {
+      "id": "deepseek",
+      "name": "deepseek",
+      "wire_api": "chat",
+      "base_url": "https://api.deepseek.com/v1",
+      "env_key": null,
+      "models": [
+        "deepseek-v4-flash",
+        "deepseek-v4-pro"
+      ],
+      "note": "",
+      "bearer": "sk-f7f31d4574a0478b93b8e74cd207f017",
+      "auth": "bearer",
+      "default_model": "deepseek-v4-flash"
+    },
+    {
+      "id": "agnes",
+      "name": "agnes",
+      "wire_api": "chat",
+      "base_url": "https://api.agnes-ai.cn/v1",
+      "env_key": null,
+      "models": [
+        "agnes-2.0-flash",
+        "agnes-2.5-flash",
+        "agnes-2.5-pro",
+        "agnes-2.5-pro-alpha",
+        "agnes-image-2.1-flash",
+        "agnes-video-v2.0"
+      ],
+      "note": "",
+      "bearer": "sk-6CtUssw4LeXrR5XmFCHAIEk7AXkKvwOqh2BxHgNQ0xuGd0ls",
+      "auth": "bearer",
+      "default_model": "agnes-2.0-flash"
+    },
+    {
+      "id": "deepseek-v4-pro",
+      "name": "deepseek-v4-pro",
+      "wire_api": "chat",
+      "base_url": "https://api.deepseek.com/v1",
+      "env_key": null,
+      "bearer": "sk-f7f31d4574a0478b93b8e74cd207f017",
+      "models": [
+        "deepseek-v4-pro"
+      ],
+      "note": ""
+    }
+  ],
+  "slots": [
+    {
+      "id": "slot-1",
+      "provider": "deepseek",
+      "model": "deepseek-v4-flash",
+      "display_name": "deepseek-v4-flash"
+    },
+    {
+      "id": "slot-3",
+      "provider": "agnes",
+      "model": "agnes-2.5-flash",
+      "display_name": "agnes-2.5-flash"
+    },
+    {
+      "id": "slot-4",
+      "provider": "deepseek",
+      "model": "deepseek-v4-pro",
+      "display_name": "deepseek-v4-pro"
+    }
+  ]
 }

@@ -9,8 +9,11 @@ Set ws = CreateObject("WScript.Shell")
 Q = Chr(34)
 toolDir = fso.GetParentFolderName(WScript.ScriptFullName)
 userProfile = ws.ExpandEnvironmentStrings("%USERPROFILE%")
-py = userProfile & "\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe"
-
+' 1) project-bundled runtime, 2) legacy Codex-sandbox path, 3) system python
+py = toolDir & "\runtime\python\python.exe"
+If Not fso.FileExists(py) Then
+    py = userProfile & "\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe"
+End If
 If Not fso.FileExists(py) Then
     py = "python"
 End If

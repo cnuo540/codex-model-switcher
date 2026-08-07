@@ -123,8 +123,13 @@ codex-model-switcher/
 ├── codex_switcher.py      # 主程序（CLI + Router + Web 界面，纯标准库）
 ├── catalog.json           # 模型库 + 槽位（首次运行自动生成）
 ├── model-catalog.json     # 生成给 Codex 的模型目录（apply/switch 时重写）
+├── runtime\python\        # 项目自带 Python 3.11（独立运行时，启动脚本优先使用）
 ├── 启动模型切换器.bat      # 启动 Web 界面
 ├── 启动聚合路由.bat        # 后台启动 Router
 ├── router.log / router.pid # Router 后台运行日志与 PID
 └── backups\               # config.toml 自动备份
 ```
+
+> 启动脚本按以下顺序找 Python：`runtime\python\python.exe`（项目自带，推荐）→
+> `%USERPROFILE%\.cache\codex-runtimes\...\python.exe`（旧构建环境路径）→ 系统 `python`。
+> 系统 `python` 若为 3.9 会因缺少 `tomllib` 启动失败，请优先使用项目自带的 3.11。

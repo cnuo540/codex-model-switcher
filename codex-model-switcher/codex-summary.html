@@ -194,6 +194,52 @@
 <h3>会话列表"丢失"的真相（threads 表 provider 过滤）</h3>
 <p>桌面端会话列表（thread/list）<b>默认只返回 model_provider = 当前配置</b> 的线程。切换配置（custom → openai）后，旧会话（custom/codexbridge/deepseek）全部被过滤——<b>数据没丢，只是显示层过滤</b>。修复：<code>UPDATE threads SET model_provider='openai'</code>（备份 sqlite 后），重启桌面端即恢复。</p>
 
+<h2>九、性能优化：流式转发 + runtime Python（延迟排查）</h2>
+<p><b>症状：</b>Codex 输入后响应很慢，长时间"无动静"。通过给 Router 加<b>阶段计时日志</b>定位（convert / upstream / total），结论：<b>Router 本地转换 0.00s 零开销，延迟几乎全部来自上游模型生成时间</b>（简单请求 ~2s，长对话 4-7s+）。</p>
+<div class="box"><b>计时日志样例：</b><code>TIMING route=slot-1 convert=0.00s upstream=1.94s total=1.94s</code> —— convert=Router 转换耗时，upstream=DeepSeek 生成耗时。</div>
+
+<h3>优化 1：流式转发（TTFT 大幅下降）</h3>
+<ul>
+  <li><b>之前（非流式）</b>：Router 等 DeepSeek <b>全部生成完</b>才一次性返回 → 4-7 秒内用户看到"一直没动静"（虽然模型在生成）</li>
+  <li><b>现在（流式）</b>：上游 <code>stream=True</code> + chat SSE → Responses SSE <b>增量转换</b>，首字 1-2 秒出现，内容持续滚动</li>
+  <li><b>实现</b>：<code>_proxy_chat_stream</code>——解析上游 <code>choices[].delta</code>（content / reasoning_content / tool_calls），转发 <code>response.output_text.delta</code> 等事件；工具调用在完成时一次性发 <code>function_call_arguments.done</code>；reasoning 内容不转发（Codex 无感）</li>
+  <li><b>注意</b>：compact 压缩请求<b>保持非流式</b>（需要打包 compaction item）</li>
+  <li><b>实测</b>：简单请求 TTFT 1.76s / 总 1.92s；长对话从"干等"变"边生成边滚动"</li>
+</ul>
+
+<h3>优化 2：统一用 runtime Python（zstd 415 反复出现的根因）</h3>
+<ul>
+  <li><b>坑</b>：<code>~/.cache/codex-runtimes/</code> 的 Python 里 zstandard 库<b>装坏</b>（import 失败）→ 登录 ChatGPT 后 Codex 发 zstd 压缩请求 → Router 415（即使之前"装成功"过）</li>
+  <li><b>根因差异</b>：GUI 用项目内 <code>runtime\python</code>（自带 zstd 0.25.0）；CLI/启动器之前用 cache python（zstd 损坏）——<b>两个 Python 环境不一致</b></li>
+  <li><b>修复</b>：<code>router-silent.vbs</code> 改为 <b>runtime python 优先</b>（找不到才回退 cache），Router 统一用 runtime python</li>
+  <li><b>验证</b>：zstd 压缩请求实测 200</li>
+</ul>
+
+<h2>十、Codex 远程 MCP（codex_apps）握手超时</h2>
+<p><b>现象：</b>发送消息后感觉有等待感 / 会话初始化或周期性卡顿。</p>
+<h3>排查结论</h3>
+<ul>
+  <li><b>Codex → Router 传输是毫秒级</b>：app-server 日志的 <code>dispatch.user_input</code> 与 Router 收到请求<b>同一秒</b>——发送链路无延迟，慢感来自别处</li>
+  <li><b>根因</b>：登录 ChatGPT 后 Codex <b>内置启用远程 MCP（codex_apps，连 chatgpt.com）</b>——用户网络<b>连不上 chatgpt.com</b>（curl 15 秒超时）→ MCP 握手每次超时 <b>8.7 秒</b> → 降级用缓存工具</li>
+  <li><b>频率</b>：<b>周期性</b>（约每 1.5-7 分钟一批，触发 <code>mcp.runtime.refresh</code>），<b>不是每次发消息</b>；发消息时 MCP 已降级，不阻塞请求</li>
+  <li><b>影响</b>：后台异步噪音，<b>不阻塞对话</b>；但 UI 可能周期性显示"连接中/工具刷新"状态</li>
+</ul>
+<h3>无法从 config 禁用</h3>
+<p><code>Feature::Apps</code> 是 Codex 内部特性（<code>apps_enabled_for_auth = Feature::Apps 且 has_chatgpt_auth</code>），<code>FeaturesToml</code> 无 apps 字段，config.toml 无公开开关。</p>
+<h3>可选方案</h3>
+<table>
+  <tr><th>方案</th><th>效果</th><th>代价</th></tr>
+  <tr><td><b>登出 ChatGPT</b></td><td>apps 自动禁用，握手/遥测/超时全部消失</td><td>模型下拉变空（chatgpt.com/models 需要登录）</td></tr>
+  <tr><td><b>接受现状</b></td><td>对话不受影响（发送毫秒级）</td><td>周期性后台噪音</td></tr>
+  <tr><td><b>hosts 劫持 chatgpt.com → 127.0.0.1</b></td><td>握手秒级失败（不等 15s 超时）</td><td>模型下拉同样失效</td></tr>
+</table>
+<h3>排查方法（可复用）</h3>
+<ul>
+  <li><code>logs_2.sqlite</code> 查 MCP 日志：<code>timed out handshaking</code> / <code>mcp.runtime.refresh</code>，按时间线看批次频率</li>
+  <li><code>curl -w "%{time_total}" https://chatgpt.com/</code> 测连通性（超时=网络问题）</li>
+  <li>app-server 的 <code>dispatch.user_input</code> 时间 vs Router 日志 <code>-></code> 时间——同秒=发送链路无延迟</li>
+</ul>
+
 <div class="footer">Codex 多模型热切换项目总结 · 2026-08-05 · 由 Hermes Agent 整理</div>
 
 </body>

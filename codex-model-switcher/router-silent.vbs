@@ -1,5 +1,6 @@
 ' Silent router launcher - no window
 ' Called by 启动聚合路由.bat; can also be double-clicked
+' Prefers the project runtime python (has zstandard); falls back to cache runtime
 Option Explicit
 
 Dim fso, ws, toolDir, userProfile, py, script, cmdLine, Q
@@ -9,13 +10,10 @@ Set ws = CreateObject("WScript.Shell")
 Q = Chr(34)
 toolDir = fso.GetParentFolderName(WScript.ScriptFullName)
 userProfile = ws.ExpandEnvironmentStrings("%USERPROFILE%")
-' 1) project-bundled runtime, 2) legacy Codex-sandbox path, 3) system python
+
 py = toolDir & "\runtime\python\python.exe"
 If Not fso.FileExists(py) Then
     py = userProfile & "\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe"
-End If
-If Not fso.FileExists(py) Then
-    py = "python"
 End If
 
 script = toolDir & "\codex_switcher.py"

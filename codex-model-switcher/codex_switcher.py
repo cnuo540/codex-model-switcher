@@ -1342,8 +1342,15 @@ class RouterHandler(BaseHTTPRequestHandler):
 
     def _proxy_chat(self, body: dict, route: dict):
         """chat 上游：Responses <-> Chat Completions 双向转换。"""
+        _t0 = time.time()
         normalize_tool_schemas(body)
         payload, source_messages, custom_names = responses_to_chat_request(body, route, self.server.history)
+        _t1 = time.time()
+        if body.get("stream") and not _is_compaction_request(body):
+            # 流式路径：上游流式生成，增量 SSE 转发（首字更快）
+            payload["stream"] = True
+            self._proxy_chat_stream(body, route, payload, source_messages, custom_names)
+            return
         try:
             chat = call_json_upstream(route, payload, self._incoming_bearer())
         except RouterError as e:
@@ -1390,12 +1397,148 @@ class RouterHandler(BaseHTTPRequestHandler):
         self.server.history.record_response(rid, response)
         self.server.log_line("<- route={0} resp={1} output_items={2}".format(
             route["id"], rid, len(response.get("output") or [])))
+        self.server.log_line("TIMING route={0} convert={1:.2f}s upstream={2:.2f}s total={3:.2f}s".format(
+            route["id"], _t1 - _t0, time.time() - _t1, time.time() - _t0))
         if body.get("stream"):
             sse = response_to_sse(response).encode("utf-8")
             self._send_bytes(200, sse, {"Content-Type": "text/event-stream; charset=utf-8",
                                         "Cache-Control": "no-cache", "Connection": "close"})
         else:
             self._send_json(response)
+
+    def _stream_send(self, event: str, data: dict):
+        payload = "event: {0}\ndata: {1}\n\n".format(event, json.dumps(data, ensure_ascii=False)).encode("utf-8")
+        self.wfile.write(payload)
+        self.wfile.flush()
+
+    def _proxy_chat_stream(self, body: dict, route: dict, payload: dict,
+                           source_messages: list, custom_names: list):
+        """流式转发：上游 Chat Completions SSE -> Responses SSE 增量输出。"""
+        url = route["base_url"] + "/chat/completions"
+        headers = {"Content-Type": "application/json", "Accept": "text/event-stream",
+                   "Accept-Encoding": "identity"}
+        headers.update(upstream_auth_header(route, self._incoming_bearer()))
+        conn, resp = http_call("POST", url, json.dumps(payload, ensure_ascii=False).encode("utf-8"), headers)
+        if resp.status >= 400:
+            data = resp.read(MAX_BODY).decode("utf-8", "replace")
+            conn.close()
+            self._send_openai_error(resp.status, data[:800], "upstream_error")
+            return
+        rid = "resp_" + uuid_hex()
+        item_id = "msg_" + uuid_hex()
+        requested = body.get("model") or route["id"]
+        response = {"id": rid, "object": "response", "created_at": int(time.time()), "status": "in_progress",
+                    "model": requested, "output": [], "output_text": "", "parallel_tool_calls": True,
+                    "error": None, "incomplete_details": None, "usage": None}
+        text_parts: list = []
+        reasoning_parts: list = []
+        tool_acc: dict = {}
+        item_started = False
+        _stream_t0 = time.time()
+        _first_content_t: float | None = None
+        try:
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+            self.send_header("Cache-Control", "no-cache")
+            self.send_header("Connection", "close")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            self._stream_send("response.created", {"type": "response.created", "response": dict(response)})
+            self._stream_send("response.in_progress", {"type": "response.in_progress", "response": dict(response)})
+            for raw in resp:
+                line = raw.decode("utf-8", "replace").strip()
+                if not line.startswith("data:"):
+                    continue
+                data_str = line[5:].strip()
+                if data_str == "[DONE]":
+                    break
+                try:
+                    evt = json.loads(data_str)
+                except Exception:
+                    continue
+                choices = evt.get("choices") or []
+                if not choices:
+                    continue
+                delta = choices[0].get("delta") or {}
+                if delta.get("reasoning_content"):
+                    reasoning_parts.append(delta["reasoning_content"])
+                if delta.get("content"):
+                    if _first_content_t is None:
+                        _first_content_t = time.time()
+                    text_parts.append(delta["content"])
+                    if not item_started:
+                        self._stream_send("response.output_item.added", {
+                            "type": "response.output_item.added", "output_index": 0,
+                            "item": {"id": item_id, "type": "message", "role": "assistant",
+                                     "status": "in_progress", "content": []}})
+                        self._stream_send("response.content_part.added", {
+                            "type": "response.content_part.added", "item_id": item_id,
+                            "output_index": 0, "content_index": 0,
+                            "part": {"type": "output_text", "text": "", "annotations": []}})
+                        item_started = True
+                    self._stream_send("response.output_text.delta", {
+                        "type": "response.output_text.delta", "item_id": item_id,
+                        "output_index": 0, "content_index": 0, "delta": delta["content"]})
+                for tc in delta.get("tool_calls") or []:
+                    idx = tc.get("index", 0)
+                    acc = tool_acc.setdefault(idx, {"id": "", "name": "", "args": ""})
+                    if tc.get("id"):
+                        acc["id"] = tc["id"]
+                    fn = tc.get("function") or {}
+                    if fn.get("name"):
+                        acc["name"] = fn["name"]
+                    if fn.get("arguments"):
+                        acc["args"] += fn["arguments"]
+            text = "".join(text_parts)
+            output: list = []
+            if text or not tool_acc:
+                msg_item = {"id": item_id, "type": "message", "role": "assistant", "status": "completed",
+                            "content": [{"type": "output_text", "text": text, "annotations": []}]}
+                output.append(msg_item)
+                if item_started:
+                    self._stream_send("response.output_text.done", {
+                        "type": "response.output_text.done", "item_id": item_id,
+                        "output_index": 0, "content_index": 0, "text": text})
+                    self._stream_send("response.content_part.done", {
+                        "type": "response.content_part.done", "item_id": item_id,
+                        "output_index": 0, "content_index": 0,
+                        "part": {"type": "output_text", "text": text, "annotations": []}})
+                    self._stream_send("response.output_item.done", {
+                        "type": "response.output_item.done", "output_index": 0, "item": msg_item})
+            for idx in sorted(tool_acc):
+                acc = tool_acc[idx]
+                fc_item = {"id": "fc_" + uuid_hex(), "type": "function_call", "status": "completed",
+                           "call_id": acc["id"] or "call_" + uuid_hex(),
+                           "name": acc["name"] or "", "arguments": acc["args"] or "{}"}
+                output.append(fc_item)
+                oi = len(output) - 1
+                self._stream_send("response.output_item.added", {
+                    "type": "response.output_item.added", "output_index": oi, "item": fc_item})
+                self._stream_send("response.function_call_arguments.done", {
+                    "type": "response.function_call_arguments.done", "item_id": fc_item["id"],
+                    "output_index": oi, "arguments": fc_item["arguments"]})
+                self._stream_send("response.output_item.done", {
+                    "type": "response.output_item.done", "output_index": oi, "item": fc_item})
+            response["output"] = output
+            response["output_text"] = text
+            response["status"] = "completed"
+            self._stream_send("response.completed", {"type": "response.completed", "response": response})
+            self.wfile.write(b"data: [DONE]\n\n")
+            self.wfile.flush()
+        finally:
+            conn.close()
+        chat = {"choices": [{"message": {"role": "assistant", "content": text or None,
+                                         "reasoning_content": "".join(reasoning_parts) or None,
+                                         "tool_calls": [{"id": acc["id"] or "call_" + uuid_hex(), "type": "function",
+                                                         "function": {"name": acc["name"] or "", "arguments": acc["args"] or "{}"}}
+                                                        for acc in tool_acc.values()] or None}}]}
+        self.server.history.record(rid, source_messages + [assistant_history_message_from_chat(chat)])
+        self.server.history.record_response(rid, response)
+        self.server.log_line("<- route={0} resp={1} output_items={2} (stream)".format(
+            route["id"], rid, len(output)))
+        self.server.log_line("TIMING-STREAM route={0} ttft={1:.1f}s total={2:.1f}s thinking={3} chars".format(
+            route["id"], (_first_content_t - _stream_t0) if _first_content_t else -1.0,
+            time.time() - _stream_t0, len("".join(reasoning_parts))))
 
 class RouterRuntime:
     def __init__(self, catalog_path, host: str = "127.0.0.1", port: int = DEFAULT_ROUTER_PORT):

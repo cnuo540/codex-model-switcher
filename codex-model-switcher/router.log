@@ -238,3 +238,74 @@ Codex 聚合 Router 已启动：http://127.0.0.1:15722/v1
 [23:33:13] <- route=slot-1 resp=resp_7b33a17291fe462b output_items=9
 [23:33:31] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
 [23:33:37] <- route=slot-1 resp=resp_cd658b484f0a4390 output_items=1
+Codex �ۺ� Router ��������http://127.0.0.1:15722/v1
+ģ�Ͳ�λ��slot-1, slot-3, slot-4
+�� Ctrl+C ֹͣ��
+[14:06:41] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[14:06:43] <- route=slot-1 resp=resp_9db9d15163f04ba6 output_items=1
+[14:06:43] TIMING route=slot-1 convert=0.00s upstream=1.94s total=1.94s
+Codex 聚合 Router 已启动：http://127.0.0.1:15722/v1
+模型槽位：slot-1, slot-3, slot-4
+按 Ctrl+C 停止。
+[14:10:59] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[14:11:01] <- route=slot-1 resp=resp_cfcb20dddc324039 output_items=1 (stream)
+Codex 聚合 Router 已启动：http://127.0.0.1:15722/v1
+模型槽位：slot-1, slot-3, slot-4
+按 Ctrl+C 停止。
+[14:15:35] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[14:15:37] <- route=slot-1 resp=resp_6e6cbf99cfb0419e output_items=1
+[14:15:37] TIMING route=slot-1 convert=0.00s upstream=2.51s total=2.51s
+[14:16:27] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[14:16:29] <- route=slot-1 resp=resp_c9468b2444e34ff8 output_items=1 (stream)
+[14:17:02] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[14:17:05] <- route=slot-1 resp=resp_3ae46eb8b0c84bbe output_items=1 (stream)
+[14:17:17] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[14:17:20] <- route=slot-1 resp=resp_670d72b559c84764 output_items=1 (stream)
+[14:17:29] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[14:17:34] <- route=slot-1 resp=resp_5ef5da51001d495b output_items=2 (stream)
+[14:17:49] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[14:17:54] <- route=slot-1 resp=resp_5a34a51d9c1d4456 output_items=1 (stream)
+[14:18:26] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[14:18:28] <- route=slot-1 resp=resp_1ec09437d2d44d87 output_items=1 (stream)
+[14:19:08] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[14:19:11] <- route=slot-1 resp=resp_659cea867c2f45fa output_items=1 (stream)
+[14:19:21] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[14:19:23] <- route=slot-1 resp=resp_f567052794014767 output_items=1 (stream)
+[14:22:50] -> route=slot-3 api=chat upstream_model=agnes-2.5-flash model=slot-3
+[14:22:59] <- route=slot-3 resp=resp_575717a420974eb9 output_items=1 (stream)
+Codex 聚合 Router 已启动：http://127.0.0.1:15722/v1
+模型槽位：slot-1, slot-3, slot-4
+按 Ctrl+C 停止。
+[14:29:46] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[14:29:50] <- route=slot-1 resp=resp_03da14592b05449e output_items=1 (stream)
+[14:29:50] TIMING-STREAM route=slot-1 ttft=-1.0s total=2.5s thinking=118 chars
+[14:30:01] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[14:30:05] <- route=slot-1 resp=resp_820c5b2ef29145a3 output_items=1 (stream)
+[14:30:05] TIMING-STREAM route=slot-1 ttft=0.6s total=2.8s thinking=0 chars
+[14:31:56] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[14:31:58] <- route=slot-1 resp=resp_6ed55bc269684dec output_items=1 (stream)
+[14:31:58] TIMING-STREAM route=slot-1 ttft=0.6s total=0.6s thinking=91 chars
+[14:38:53] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[14:38:57] <- route=slot-1 resp=resp_478e84a5e20c432c output_items=1 (stream)
+[14:38:57] TIMING-STREAM route=slot-1 ttft=1.0s total=2.5s thinking=222 chars
+[14:47:05] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[14:47:08] <- route=slot-1 resp=resp_48de4cebb8ad434a output_items=2 (stream)
+[14:47:08] TIMING-STREAM route=slot-1 ttft=1.7s total=2.2s thinking=584 chars
+[14:47:20] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[14:47:38] <- route=slot-1 resp=resp_b37fd390c9144ae3 output_items=3 (stream)
+[14:47:38] TIMING-STREAM route=slot-1 ttft=13.9s total=15.3s thinking=6363 chars
+[14:47:55] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[14:48:23] <- route=slot-1 resp=resp_a0c8229a544d4557 output_items=1 (stream)
+[14:48:23] TIMING-STREAM route=slot-1 ttft=20.0s total=22.2s thinking=8823 chars
+[14:50:44] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[14:50:49] <- route=slot-1 resp=resp_2e9aeac74fb245d2 output_items=1 (stream)
+[14:50:49] TIMING-STREAM route=slot-1 ttft=-1.0s total=3.1s thinking=0 chars
+[14:50:58] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[14:51:02] <- route=slot-1 resp=resp_3af962f63be34bae output_items=1 (stream)
+[14:51:02] TIMING-STREAM route=slot-1 ttft=1.0s total=1.9s thinking=0 chars
+[14:52:13] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[14:52:22] <- route=slot-1 resp=resp_53a1aa7ae4f14d47 output_items=1 (stream)
+[14:52:22] TIMING-STREAM route=slot-1 ttft=-1.0s total=7.9s thinking=3034 chars
+[14:52:32] -> route=slot-1 api=chat upstream_model=deepseek-v4-flash model=slot-1
+[14:52:37] <- route=slot-1 resp=resp_27d9a98b6e894361 output_items=1 (stream)
+[14:52:37] TIMING-STREAM route=slot-1 ttft=0.2s total=2.5s thinking=0 chars
